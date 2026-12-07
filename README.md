@@ -1,63 +1,66 @@
-# 🎮 Game Glitch Investigator: The Impossible Guesser
+# Game Selections: Multi-Game Arcade
 
-## 🚨 The Situation
+## Original project: Game Glitch Investigator: The Impossible Guesser
 
-You asked an AI to build a simple "Number Guessing Game" using Streamlit.
-It wrote the code, ran away, and now the game is unplayable. 
+The original Modules 1–3 project was a Streamlit number-guessing game designed as a debugging exercise. Its goals were to keep the secret number stable between interactions, give correct higher/lower hints, use difficulty-based ranges and attempts, and calculate a nonnegative score. The game also exposed developer information so a player could inspect the secret while investigating its behavior.
 
-- You can't win.
-- The hints lie to you.
-- The secret number seems to have commitment issues.
+## Title and summary
 
-## 🛠️ Setup
+**Game Selections** is a Streamlit arcade that brings several small games into one browser app: Number Guessing Game, Snake, Mine Sweeper, Space Invaders, and Pac-Man. It is a place to practice interactive game logic, state management, and debugging through play.
 
-1. Install dependencies: `pip install -r requirements.txt`
-2. Run the broken app: `python -m streamlit run app.py`
+The running app does **not** call an AI model. Game responses come from the Python and JavaScript rules in the project; AI was used during development.
 
-## 🕵️‍♂️ Your Mission
+## Architecture overview
 
-1. **Play the game.** Open the "Developer Debug Info" tab in the app to see the secret number. Try to win.
-2. **Find the State Bug.** Why does the secret number change every time you click "Submit"? Ask ChatGPT: *"How do I keep a variable from resetting in Streamlit when I click a button?"*
-3. **Fix the Logic.** The hints ("Higher/Lower") are wrong. Fix them.
-4. **Refactor & Test.** - Move the logic into `logic_utils.py`.
-   - Run `pytest` in your terminal.
-   - Keep fixing until all tests pass!
+The [system diagram](SYSTEM_ARCHITECTURE.md) shows how inputs move through the app and how people check its behavior:
 
-## 📝 Document Your Experience
+- `app.py` routes players to a game tab and renders the interface.
+- The number game uses Streamlit session state for the secret, attempts, score, and history. Difficulty ranges, guess parsing, comparison, and scoring live in `logic_utils.py`.
+- Mine Sweeper keeps its board, flags, and revealed cells in Streamlit session state. Mine placement, adjacency counts, and flood reveal are testable helpers in `logic_utils.py`; player clicks update the grid.
+- Snake, Space Invaders, and Pac-Man run JavaScript game loops in embedded HTML canvas components. Keyboard and on-screen controls update each game, which then redraws the canvas and status.
+- A person can play each game and inspect the result. Pytest checks the shared number-game and Mine Sweeper rules.
 
-- [ ] Describe the game's purpose.
-   # the games purpose is to guess which number the game picked
-- [ ] Detail which bugs you found.
-   # found several bugs like hints being backwards, negative scores, duplicate that override the check_guess, and difficulty ranges and attempts not adding up/makes no sense.
-- [ ] Explain what fixes you applied.
-   # applied fixed like removing the duplicate and importing the original function from logic_utils.py to the app.py, this fixed the negative score. fixing some logical errors in the app.py where diffuculty and ranges didnt scale with difficulty.
+## Setup instructions
 
-## 📸 Demo Walkthrough
+These steps use PowerShell on Windows. Open a terminal and run:
 
-Describe your fixed game in numbered steps so a reader can follow along without watching a video:
-
-1. enter a guessing number in the box, this is dependent on what difficulty you are in 
-2. see if the hint is telling you higher or lower
-3. if higher, guess higher. If lower, guess lower
-4. if you won or lost, you can click new game to continue
-5. <!-- Add more steps as needed -->
-
-**Screenshot** *(optional)*: <!-- Insert a screenshot of your fixed, winning game here -->
-
-## 🧪 Test Results
-
-```
-============================= test session starts =============================
-platform win32 -- Python 3.13.15, pytest-9.1.1, pluggy-1.6.0
-plugins: anyio-4.15.1
-collected 3 items
-
-tests\test_game_logic.py ...                                             [100%]
-
-============================== 3 passed in 0.09s ==============================
-
+```powershell
+cd C:\Users\creep\ITC395-Projects\applied-ai-system-project
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
 ```
 
-## 🚀 Stretch Features
+Streamlit prints a local address, usually `http://localhost:8501`. Open it in a browser. To run the existing automated checks from another terminal in the project folder, activate the environment and run:
 
-- [ ] [If you choose to complete Challenge 4, describe the Enhanced UI changes here — a screenshot is optional]
+```powershell
+python -m pytest
+```
+
+## Sample interactions
+
+These are application outputs from the game rules, not responses generated by an AI model.
+
+1. **Number Guessing Game:** Choose Easy, with a secret of 14, then enter `9`. The app reports “Go HIGHER!” Enter `14` on the next attempt and it reports “Correct!” with the updated score.
+2. **Mine Sweeper:** Choose an 8×8 grid and Medium difficulty. The app places 11 mines. The first square selected is safe; revealing a square shows its nearby-mine count, while Flag mode marks a suspected mine.
+3. **Pac-Man:** Start a game and move onto a power pellet. The score increases, ghosts turn blue, and a power countdown appears. Near the end of the effect, the ghosts flash before returning to their normal colors.
+
+Other controls include steering Snake with the arrow keys or WASD to eat fruit and grow, and moving/shooting in Space Invaders to clear waves of aliens.
+
+## Design decisions
+
+- **One Streamlit app:** Game tabs make it easy to switch between projects and keep setup to one command.
+- **Different tools for different game loops:** Streamlit widgets and session state work well for turn-based games. Canvas and JavaScript provide smoother frame-by-frame movement for the arcade games.
+- **Shared, testable rules:** Difficulty ranges, guess parsing, comparison, scoring, mine placement, and flood reveal are in `logic_utils.py`; Streamlit-specific input and session state stay in `app.py`.
+- **Trade-offs:** The browser games are embedded in `app.py` instead of split into separate modules. This keeps the starter project simple, but makes the file larger and the JavaScript harder to test independently. The ghost behavior and other arcade rules are simplified; they are not full arcade emulations.
+
+## Reliability and testing summary
+
+The current automated suite passes **18 tests** (`python -m pytest -q`). It checks difficulty ranges; valid, missing, malformed, fractional, and non-finite guesses; win/high/low outcomes and hints; score updates; Mine Sweeper mine counts, first-click safety, neighbor counts, and flagged flood reveals. The refreshed run is recorded in `test_results.txt`.
+
+The suite tests deterministic Python game rules. It does not automate browser input, canvas rendering, animation timing, or the complete behavior of the five games, and this project has no AI model running in the app to measure for response accuracy. Those areas still need manual play and review. Tests helped catch that the earlier assertions expected string results while `check_guess` returns an `(outcome, message)` tuple; the updated tests now check both parts of that contract.
+
+## Reflection
+
+This project showed me that AI can help create and revise a prototype quickly, but the code still needs clear interfaces and careful checks. A function’s return format, the app’s state across reruns, and what a player actually sees all matter; a plausible implementation is not the same as a verified one.
