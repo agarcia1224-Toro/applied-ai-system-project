@@ -10,6 +10,8 @@ from logic_utils import (
     update_score,
 )
 
+# Arcade game renderers use embedded HTML, CSS, and JavaScript.
+# Snake's speed argument is supplied by the difficulty tabs below.
 def render_snake_game(speed_ms: int):
     game_html = r"""<!doctype html>
 <html>
@@ -114,6 +116,8 @@ p { text-align:center; color:#b8c8c1; margin: 8px 0 2px; font-size:.9rem; }
 </html>"""
     game_html = game_html.replace("__SNAKE_SPEED_MS__", str(speed_ms))
     components.html(game_html, height=650, scrolling=False)
+
+# Render the Space Invaders canvas game.
 def render_space_invaders():
     game_html = r"""<!doctype html>
 <html>
@@ -224,6 +228,8 @@ p { margin:4px; text-align:center; color:#adbad3; font-size:.9rem; }
 </body>
 </html>"""
     components.html(game_html, height=930, scrolling=False)
+
+# Render Pac-Man's maze, ghosts, and canvas controls.
 def render_pacman():
     game_html = r"""<!doctype html>
 <html>
@@ -367,8 +373,11 @@ p { text-align:center; color:#b8c0dd; margin:5px 0; font-size:.9rem; }
 </body>
 </html>"""
     components.html(game_html, height=850, scrolling=False)
+
+# Fullscreen controls shared by the Mine Sweeper interface.
 MINESWEEPER_FULLSCREEN_HTML = r"""<!doctype html><html><body style="margin:0;font-family:system-ui;background:transparent"><button id="fullscreen" style="padding:8px 14px;border:1px solid #64799e;border-radius:8px;background:#263653;color:white;font-weight:700;cursor:pointer">FULL SCREEN</button><button id="exitFullscreen" style="margin-left:8px;padding:8px 14px;border:1px solid #64799e;border-radius:8px;background:#743333;color:white;font-weight:700;cursor:pointer">SCREEN DEBUG</button><script>document.getElementById('fullscreen').onclick=async()=>{try{const doc=window.parent.document;if(doc.fullscreenElement){await doc.exitFullscreen();return;}const frame=window.frameElement;const target=frame.closest('[data-testid="stTabContent"]')||frame.closest('[data-testid="stVerticalBlock"]')||doc.documentElement;await target.requestFullscreen();}catch(_){document.getElementById('fullscreen').textContent='Fullscreen unavailable';}};document.getElementById('exitFullscreen').onclick=async()=>{try{const doc=window.parent.document;if(doc.fullscreenElement)await doc.exitFullscreen();else if(document.fullscreenElement)await document.exitFullscreen();}catch(_){}};</script></body></html>"""
 
+# Build the Mine Sweeper board and render its controls and cells.
 def render_minesweeper(difficulty: str, size: int):
     density = {'Easy': 0.10, 'Medium': 0.17, 'Hard': 0.25}[difficulty]
     mine_count = min(size * size - 1, max(3, round(size * size * density)))
@@ -522,12 +531,13 @@ def render_minesweeper(difficulty: str, size: int):
                             state['status'] = 'won'
                 st.session_state[state_key] = state
                 st.rerun()
-# Fix: update_score moved to logic_utils.py so the app uses one shared scoring implementation.
+# Streamlit page setup and game tab routing.
 st.set_page_config(page_title="Game selections", page_icon="🎮")
 
 st.title("Game selections")
 game_tabs = st.tabs(['Number Guessing Game', 'Snake', 'Mine Sweeper', 'Space Invaders', 'Pac-Man'])
 
+# Number Guessing Game: initialize state, accept guesses, and show feedback.
 with game_tabs[0]:
 
     st.sidebar.header("Settings")
@@ -665,6 +675,7 @@ with game_tabs[0]:
 
     st.divider()
 
+# Snake: choose movement speed and load the canvas game.
 with game_tabs[1]:
     st.subheader('Snake')
     st.caption('Eat fruit to grow longer. Avoid the walls and your tail.')
@@ -679,6 +690,7 @@ with game_tabs[1]:
             st.caption(f'{description} · Eat fruit to grow and avoid collisions.')
             render_snake_game(speed_ms)
 
+# Mine Sweeper: select board size and mine density.
 with game_tabs[2]:
     st.subheader('Mine Sweeper')
     grid_size = st.selectbox(
@@ -696,10 +708,14 @@ with game_tabs[2]:
     ):
         with difficulty_tab:
             render_minesweeper(difficulty, grid_size)
+
+# Space Invaders: load the canvas game.
 with game_tabs[3]:
     st.subheader('Space Invaders')
     st.caption('Move your ship, shoot the invaders, and survive each wave.')
     render_space_invaders()
+
+# Pac-Man: load the maze game.
 with game_tabs[4]:
     st.subheader('Pac-Man')
     st.caption('Collect the pellets, use power pellets, and avoid or chase the ghosts.')

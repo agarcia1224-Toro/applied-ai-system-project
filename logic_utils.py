@@ -2,12 +2,15 @@ import math
 import random
 
 
+# Number Guessing Game helper functions.
+# Return the inclusive guess range for the selected difficulty.
 def get_range_for_difficulty(difficulty: str):
     """Return the inclusive number range for a difficulty."""
     ranges = {'Easy': (1, 20), 'Normal': (1, 50), 'Hard': (1, 100)}
     return ranges.get(difficulty, (1, 100))
 
 
+# Validate input and convert a whole-number guess to an integer.
 def parse_guess(raw: str | None):
     """Parse a whole-number guess; return (ok, value, error_message)."""
     if raw is None or str(raw).strip() == '':
@@ -21,6 +24,7 @@ def parse_guess(raw: str | None):
     return True, int(number), None
 
 
+# Compare the player's guess with the secret and return a hint.
 def check_guess(guess, secret):
     """Compare a guess and return (outcome, player-facing hint)."""
     secret_value = int(secret)
@@ -31,6 +35,7 @@ def check_guess(guess, secret):
     return 'Too Low', '\U0001F4C9 Go HIGHER!'
 
 
+# Apply win points while keeping the score nonnegative.
 def update_score(current_score: int, outcome: str, attempt_number: int):
     """Add win points; prevent an incorrect guess from making score negative."""
     if outcome == 'Win':
@@ -39,6 +44,8 @@ def update_score(current_score: int, outcome: str, attempt_number: int):
     return max(0, current_score)
 
 
+# Mine Sweeper board helper functions.
+# Place mines safely and count each cell's adjacent mines.
 def create_minesweeper_board(size: int, mine_count: int, safe_cell: tuple[int, int]):
     """Place mines away from the first revealed cell and return neighbor counts."""
     if size < 1 or not 0 <= mine_count < size * size:
@@ -67,6 +74,7 @@ def create_minesweeper_board(size: int, mine_count: int, safe_cell: tuple[int, i
     return mines, adjacent_counts
 
 
+# Reveal a safe cell and expand across connected zero-count cells.
 def reveal_minesweeper_cells(start_cell, mines, adjacent_counts, revealed, flags, size):
     """Reveal a cell and expand through zero-count neighbors, skipping flags."""
     pending = [start_cell]
