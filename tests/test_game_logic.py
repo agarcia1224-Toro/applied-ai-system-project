@@ -1,5 +1,6 @@
 import pytest
 
+# Shared logic helpers used by the game's automated checks.
 from logic_utils import (
     check_guess,
     create_minesweeper_board,
@@ -10,6 +11,7 @@ from logic_utils import (
 )
 
 
+# Number Guessing Game: difficulty ranges and input validation.
 @pytest.mark.parametrize(
     ('difficulty', 'expected'),
     [('Easy', (1, 20)), ('Normal', (1, 50)), ('Hard', (1, 100)), ('Unknown', (1, 100))],
@@ -34,6 +36,7 @@ def test_parse_guess(raw, expected):
     assert parse_guess(raw) == expected
 
 
+# Number Guessing Game: result hints and score updates.
 @pytest.mark.parametrize(
     ('guess', 'secret', 'outcome', 'hint'),
     [
@@ -59,6 +62,7 @@ def test_wrong_guess_never_makes_score_negative():
     assert update_score(25, 'Too High', 2) == 25
 
 
+# Mine Sweeper: mine placement, adjacent counts, and safe flood reveal.
 def test_minesweeper_board_keeps_first_cell_safe_and_counts_mines():
     safe_cell = (2, 2)
     mines, adjacent_counts = create_minesweeper_board(6, 8, safe_cell)
