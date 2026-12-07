@@ -25,7 +25,7 @@ The [system diagram](SYSTEM_ARCHITECTURE.md) shows how inputs move through the a
 These steps use PowerShell on Windows. Open a terminal and run:
 
 ```powershell
-cd C:\Users\creep\ITC395-Projects\applied-ai-system-project
+cd C:\Users\YourName\Projects\applied-ai-system-project
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
