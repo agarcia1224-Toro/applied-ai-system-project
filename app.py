@@ -10,7 +10,9 @@ from logic_utils import (
     update_score,
 )
 
+# ## Canvas arcade games (HTML/JavaScript embedded in Streamlit)
 def render_snake_game(speed_ms: int):
+    # HTML/CSS builds the board; JavaScript handles live movement and controls.
     game_html = r"""<!doctype html>
 <html>
 <head>
@@ -112,9 +114,12 @@ p { text-align:center; color:#b8c8c1; margin: 8px 0 2px; font-size:.9rem; }
 </script>
 </body>
 </html>"""
+    # Inject the chosen speed and embed the browser game in Streamlit.
     game_html = game_html.replace("__SNAKE_SPEED_MS__", str(speed_ms))
     components.html(game_html, height=650, scrolling=False)
+# Space Invaders: player movement, shooting, waves, and score.
 def render_space_invaders():
+    # HTML/CSS builds the arcade screen; JavaScript runs the game loop.
     game_html = r"""<!doctype html>
 <html>
 <head>
@@ -224,7 +229,9 @@ p { margin:4px; text-align:center; color:#adbad3; font-size:.9rem; }
 </body>
 </html>"""
     components.html(game_html, height=930, scrolling=False)
+# Pac-Man: maze movement, pellets, power mode, and ghosts.
 def render_pacman():
+    # Maze rendering, movement, ghosts, and power mode run in the browser.
     game_html = r"""<!doctype html>
 <html>
 <head>
@@ -367,9 +374,12 @@ p { text-align:center; color:#b8c0dd; margin:5px 0; font-size:.9rem; }
 </body>
 </html>"""
     components.html(game_html, height=850, scrolling=False)
+# ## Mine Sweeper game UI and Python board logic
 MINESWEEPER_FULLSCREEN_HTML = r"""<!doctype html><html><body style="margin:0;font-family:system-ui;background:transparent"><button id="fullscreen" style="padding:8px 14px;border:1px solid #64799e;border-radius:8px;background:#263653;color:white;font-weight:700;cursor:pointer">FULL SCREEN</button><button id="exitFullscreen" style="margin-left:8px;padding:8px 14px;border:1px solid #64799e;border-radius:8px;background:#743333;color:white;font-weight:700;cursor:pointer">SCREEN DEBUG</button><script>document.getElementById('fullscreen').onclick=async()=>{try{const doc=window.parent.document;if(doc.fullscreenElement){await doc.exitFullscreen();return;}const frame=window.frameElement;const target=frame.closest('[data-testid="stTabContent"]')||frame.closest('[data-testid="stVerticalBlock"]')||doc.documentElement;await target.requestFullscreen();}catch(_){document.getElementById('fullscreen').textContent='Fullscreen unavailable';}};document.getElementById('exitFullscreen').onclick=async()=>{try{const doc=window.parent.document;if(doc.fullscreenElement)await doc.exitFullscreen();else if(document.fullscreenElement)await document.exitFullscreen();}catch(_){}};</script></body></html>"""
 
+# Draw and handle one Mine Sweeper board for the selected size and difficulty.
 def render_minesweeper(difficulty: str, size: int):
+    # Scale mine count and isolate each board by size and difficulty.
     density = {'Easy': 0.10, 'Medium': 0.17, 'Hard': 0.25}[difficulty]
     mine_count = min(size * size - 1, max(3, round(size * size * density)))
     state_key = f'minesweeper_{size}_{difficulty}'
@@ -389,6 +399,7 @@ def render_minesweeper(difficulty: str, size: int):
             state['status'] = 'ready'
         state['start_menu_initialized'] = True
         st.session_state[state_key] = state
+    # Show the start screen before drawing an active board.
     components.html(MINESWEEPER_FULLSCREEN_HTML, height=48, scrolling=False)
     if state['status'] == 'ready':
         st.info(f'{size} x {size} grid with {mine_count} mines. Select Start Game when you are ready.')
@@ -422,6 +433,7 @@ def render_minesweeper(difficulty: str, size: int):
     else:
         st.caption('Reveal every safe square. Turn on Flag mode to mark suspected mines.')
 
+    # Build classic tile colors for covered, revealed, and mined cells.
     number_colors = {
         1: '#0000ff',
         2: '#008000',
@@ -472,6 +484,8 @@ def render_minesweeper(difficulty: str, size: int):
                 'padding: 0 !important; font-weight: bold; }'
             )
     st.markdown('<style>' + ''.join(cell_css) + '</style>', unsafe_allow_html=True)
+
+    # Draw the grid and handle each cell click.
     for row in range(size):
         columns = st.columns(size, gap='small')
         for col in range(size):
@@ -522,14 +536,15 @@ def render_minesweeper(difficulty: str, size: int):
                             state['status'] = 'won'
                 st.session_state[state_key] = state
                 st.rerun()
-# Fix: update_score moved to logic_utils.py so the app uses one shared scoring implementation.
+# ## Streamlit application setup and game selection
 st.set_page_config(page_title="Game selections", page_icon="🎮")
 
 st.title("Game selections")
 game_tabs = st.tabs(['Number Guessing Game', 'Snake', 'Mine Sweeper', 'Space Invaders', 'Pac-Man'])
 
+# ## Number Guessing Game tab
 with game_tabs[0]:
-
+    # Difficulty determines the number range and attempt limit.
     st.sidebar.header("Settings")
 
     difficulty = st.sidebar.selectbox(
@@ -551,6 +566,7 @@ with game_tabs[0]:
     st.sidebar.caption(f"Range: {low} to {high}")
     st.sidebar.caption(f"Attempts allowed: {attempt_limit}")
 
+    # Initialize or reset persistent state when difficulty changes.
     secret_is_outside_range = (
         "secret" in st.session_state
         and not low <= st.session_state.secret <= high
@@ -579,6 +595,7 @@ with game_tabs[0]:
     if "history" not in st.session_state:
         st.session_state.history = []
 
+    # Present the current game state and collect the next guess.
     st.subheader("Make a guess")
 
     st.info(
@@ -598,6 +615,7 @@ with game_tabs[0]:
         key=f"guess_input_{difficulty}"
     )
 
+    # Player actions: submit a guess, start a new game, or show hints.
     col1, col2, col3 = st.columns(3)
     with col1:
         submit = st.button("Submit Guess 🚀")
@@ -606,6 +624,7 @@ with game_tabs[0]:
     with col3:
         show_hint = st.checkbox("Show hint", value=True)
 
+    # Reset the current round before handling a submitted guess.
     if new_game:
         st.session_state.attempts = 0
         st.session_state.secret = random.randint(low, high)
@@ -620,6 +639,7 @@ with game_tabs[0]:
             st.error("Game over. Start a new game to try again.")
         st.stop()
 
+    # Compare the input, update score, and report win/loss state.
     if submit:
         st.session_state.attempts += 1
 
@@ -665,7 +685,9 @@ with game_tabs[0]:
 
     st.divider()
 
+# ## Snake tab
 with game_tabs[1]:
+    # Difficulty tabs select the snake's movement interval.
     st.subheader('Snake')
     st.caption('Eat fruit to grow longer. Avoid the walls and your tail.')
     difficulty_tabs = st.tabs(['Easy', 'Medium', 'Hard'])
@@ -679,7 +701,9 @@ with game_tabs[1]:
             st.caption(f'{description} · Eat fruit to grow and avoid collisions.')
             render_snake_game(speed_ms)
 
+# ## Mine Sweeper tab
 with game_tabs[2]:
+    # Select board size, then choose a mine density.
     st.subheader('Mine Sweeper')
     grid_size = st.selectbox(
         'Grid size',
@@ -696,10 +720,12 @@ with game_tabs[2]:
     ):
         with difficulty_tab:
             render_minesweeper(difficulty, grid_size)
+# ## Space Invaders tab
 with game_tabs[3]:
     st.subheader('Space Invaders')
     st.caption('Move your ship, shoot the invaders, and survive each wave.')
     render_space_invaders()
+# ## Pac-Man tab
 with game_tabs[4]:
     st.subheader('Pac-Man')
     st.caption('Collect the pellets, use power pellets, and avoid or chase the ghosts.')
