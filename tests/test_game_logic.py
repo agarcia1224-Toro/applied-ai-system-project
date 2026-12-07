@@ -1,6 +1,5 @@
 import pytest
 
-# ## Automated checks for shared game rules
 from logic_utils import (
     check_guess,
     create_minesweeper_board,
@@ -11,7 +10,6 @@ from logic_utils import (
 )
 
 
-# Difficulty selection and guess input
 @pytest.mark.parametrize(
     ('difficulty', 'expected'),
     [('Easy', (1, 20)), ('Normal', (1, 50)), ('Hard', (1, 100)), ('Unknown', (1, 100))],
@@ -50,7 +48,6 @@ def test_check_guess_outcome_and_hint(guess, secret, outcome, hint):
     assert hint in actual_hint
 
 
-# Outcomes, hints, and score boundaries
 def test_win_score_uses_attempt_count():
     assert update_score(0, 'Win', 1) == 80
     assert update_score(10, 'Win', 3) == 70
@@ -62,7 +59,6 @@ def test_wrong_guess_never_makes_score_negative():
     assert update_score(25, 'Too High', 2) == 25
 
 
-# Mine placement, neighbor counts, and flood reveal
 def test_minesweeper_board_keeps_first_cell_safe_and_counts_mines():
     safe_cell = (2, 2)
     mines, adjacent_counts = create_minesweeper_board(6, 8, safe_cell)

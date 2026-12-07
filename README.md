@@ -25,7 +25,7 @@ The [system diagram](SYSTEM_ARCHITECTURE.md) shows how inputs move through the a
 These steps use PowerShell on Windows. Open a terminal and run:
 
 ```powershell
-cd C:\Users\(user)\(project location)\applied-ai-system-project
+cd C:\Users\creep\ITC395-Projects\applied-ai-system-project
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
@@ -64,9 +64,3 @@ The suite tests deterministic Python game rules. It does not automate browser in
 ## Reflection
 
 This project showed me that AI can help create and revise a prototype quickly, but the code still needs clear interfaces and careful checks. A function’s return format, the app’s state across reruns, and what a player actually sees all matter; a plausible implementation is not the same as a verified one.
-
-## Updated Changes
-
-- Added code readability comments in `app.py` to label the game sections and explain setup, state, controls, and rendering.
-- Added descriptive section and function comments in `logic_utils.py` and labeled the test groups in `tests/test_game_logic.py`.
-- Updated the PowerShell setup command to use the sample path `C:\Users\(user)\(project location)\applied-ai-system-project`.
